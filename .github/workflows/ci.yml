@@ -158,7 +158,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: ASCII only, no history
         run: |
-          files=$(ls README.md CONTRIBUTING.md 2>/dev/null)
+          # The step runs under `bash -e`: a missing CONTRIBUTING.md must not end it.
+          files=""
+          for f in README.md CONTRIBUTING.md; do
+            if [ -f "$f" ]; then files="$files $f"; fi
+          done
           status=0
           if grep -nP '[^\x00-\x7F]' $files; then
             echo "::error::a character outside ASCII (write a dash as a comma, a colon or ' - ')"
