@@ -147,6 +147,29 @@ jobs:
       - name: Code style
         run: php-cs-fixer fix --dry-run --diff
 
+  # The README and CONTRIBUTING say what the package does and how to use it, in plain ASCII: no typographic dashes,
+  # quotes, ellipses, arrows or emoji, and no history (decision record numbers, project phases). The list of allowed
+  # exceptions is empty.
+  docs:
+    name: README and CONTRIBUTING are plain
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: ASCII only, no history
+        run: |
+          files=$(ls README.md CONTRIBUTING.md 2>/dev/null)
+          status=0
+          if grep -nP '[^\x00-\x7F]' $files; then
+            echo "::error::a character outside ASCII (write a dash as a comma, a colon or ' - ')"
+            status=1
+          fi
+          if grep -nPi '\bADR[- ]?\d+|\bphase\s+[0-9]' $files; then
+            echo "::error::history belongs in the commits, not in the README or CONTRIBUTING"
+            status=1
+          fi
+          exit $status
+
   # README, a LICENSE matching the manifest, and CHANGELOG (coolms/.github's basic-files.yml), pinned to a commit.
   basic-files:
     uses: coolms/.github/.github/workflows/basic-files.yml@595d36957a135e7d753abe34ca1ce90a0a6f2215
