@@ -6,6 +6,7 @@ namespace CoolMS\Ooxml\Tests\Package;
 
 use CoolMS\Ooxml\Package\OpcPackage;
 use CoolMS\Ooxml\Package\OpcReader;
+use CoolMS\Ooxml\Zip\ZipWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -225,6 +226,35 @@ final class OpcReaderTest extends TestCase
     private static function uint16(string $bytes, int $at): int
     {
         return ord($bytes[$at]) | (ord($bytes[$at + 1]) << 8);
+    }
+
+    /** A name is text, also when it is digits alone. */
+    #[Test]
+    public function aPartNamedByANumberIsReadAsAnyOther(): void
+    {
+        $zip = new ZipWriter();
+        $zip->add('[Content_Types].xml', '<Types/>');
+        $zip->add('7', 'seven');
+
+        $reader = OpcReader::open($zip->toBytes());
+
+        self::assertSame(['[Content_Types].xml', '7'], $reader->names());
+        self::assertSame('seven', $reader->part('7'));
+    }
+
+    #[Test]
+    public function aRelationshipNamedByANumberIsFoundAsAnyOther(): void
+    {
+        $zip = new ZipWriter();
+        $zip->add(
+            '_rels/.rels',
+            '<Relationships><Relationship Id="7" Type="' . OpcReader::OFFICE_DOCUMENT . '" Target="a.xml"/>'
+            . '</Relationships>',
+        );
+
+        $found = OpcReader::open($zip->toBytes())->relationshipOfType('', OpcReader::OFFICE_DOCUMENT);
+
+        self::assertSame('7', $found['id'] ?? null);
     }
 
     private function ourPackage(): string

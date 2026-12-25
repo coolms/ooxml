@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CoolMS\Ooxml\Tests\Package;
 
 use CoolMS\Ooxml\Package\OpcEditor;
+use CoolMS\Ooxml\Zip\ZipWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,40 @@ final class OpcEditorTest extends TestCase
                 $name,
             );
         }
+    }
+
+    /** A name is text, also when it is digits alone. */
+    #[Test]
+    public function partsNamedByANumberAreKeptReplacedAndAdded(): void
+    {
+        $zip = new ZipWriter();
+        $zip->add('[Content_Types].xml', '<Types></Types>');
+        $zip->add('7', 'seven');
+        $original = $zip->toBytes();
+        self::assertSame($original, OpcEditor::open($original)->toBytes());
+
+        $editor = OpcEditor::open($original);
+        $editor->replace('7', 'changed');
+        $editor->addPart('8', 'eight', 'text/plain');
+        $edited = $this->entries($editor->toBytes());
+
+        self::assertSame('changed', $edited['7']);
+        self::assertSame('eight', $edited['8']);
+    }
+
+    #[Test]
+    public function aRelationshipNamedByANumberIsFoundAndCountedAsAnyOther(): void
+    {
+        $zip = new ZipWriter();
+        $zip->add('[Content_Types].xml', '<Types></Types>');
+        $zip->add(
+            '_rels/.rels',
+            '<Relationships><Relationship Id="7" Type="made" Target="a.xml"/></Relationships>',
+        );
+        $editor = OpcEditor::open($zip->toBytes());
+
+        self::assertSame('7', $editor->relate('', 'made', 'a.xml'));
+        self::assertSame('rId8', $editor->relate('', 'made', 'b.xml'));
     }
 
     #[Test]

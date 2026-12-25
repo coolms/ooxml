@@ -44,6 +44,8 @@ final class Relationships
     /**
      * Parse one `.rels` part.
      *
+     * An id of digits alone is a number as a key of what this returns, as PHP keeps it.
+     *
      * @param string $source the part these belong TO, which targets resolve against
      *
      * @throws RuntimeException when the part is not well-formed

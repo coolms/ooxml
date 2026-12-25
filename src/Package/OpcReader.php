@@ -10,12 +10,14 @@ use SimpleXMLElement;
 
 use function array_key_exists;
 use function array_keys;
+use function array_map;
 use function array_slice;
 use function implode;
 use function libxml_use_internal_errors;
 use function ltrim;
 use function simplexml_load_string;
 use function sprintf;
+use function strval;
 
 use const LIBXML_NONET;
 
@@ -80,7 +82,8 @@ final class OpcReader
     /** @return list<string> */
     public function names(): array
     {
-        return array_keys($this->parts);
+        // PHP keeps an array key of digits alone as a number.
+        return array_map(strval(...), array_keys($this->parts));
     }
 
     /**
@@ -110,7 +113,7 @@ final class OpcReader
     }
 
     /**
-     * The relationships declared BY a part, by id.
+     * The relationships declared BY a part, by id. An id of digits alone is a number as a key, as PHP keeps it.
      *
      * @param string $source '' for the package root, else the part doing the pointing
      *
@@ -132,7 +135,7 @@ final class OpcReader
     {
         foreach ($this->relationshipsOf($source) as $id => $relationship) {
             if ($relationship['type'] === $type) {
-                return ['id' => $id] + $relationship;
+                return ['id' => (string) $id] + $relationship;
             }
         }
 

@@ -167,11 +167,11 @@ final class OpcPackage
         $zip->add('[Content_Types].xml', $this->contentTypesXml());
 
         foreach ($this->relationships as $source => $entries) {
-            $zip->add($this->relationshipPartFor($source), $this->relationshipsXml($entries));
+            $zip->add($this->relationshipPartFor((string) $source), $this->relationshipsXml($entries));
         }
 
         foreach ($this->parts as $name => $content) {
-            $zip->add($name, $content);
+            $zip->add((string) $name, $content); // digits alone are a number as an array key
         }
 
         return $zip->toBytes();
@@ -185,14 +185,14 @@ final class OpcPackage
         foreach ($this->defaults as $extension => $type) {
             $xml .= sprintf(
                 '<Default Extension="%s" ContentType="%s"/>',
-                Xml::attribute($extension),
+                Xml::attribute((string) $extension),
                 Xml::attribute($type),
             );
         }
         foreach ($this->overrides as $name => $type) {
             $xml .= sprintf(
                 '<Override PartName="/%s" ContentType="%s"/>',
-                Xml::attribute($name),
+                Xml::attribute((string) $name),
                 Xml::attribute($type),
             );
         }

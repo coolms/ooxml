@@ -5,6 +5,14 @@ All notable changes to `coolms/ooxml` are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning is described in `CONTRIBUTING.md` -- read it before assuming what a
 major number means here.
+
+## Unreleased
+
+### Fixed
+
+- A part, a relationship or an extension named by digits alone (`7`) is read, kept and written as any other. PHP keeps
+  such an array key as a number, which was refused where a text is asked for.
+
 ## 1.0.0-alpha2 - 2026-10-22
 
 ### Security

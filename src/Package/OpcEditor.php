@@ -239,13 +239,13 @@ final class OpcEditor
         $existing = $this->has($part) ? Relationships::parse($this->part($part), $source) : [];
         foreach ($existing as $id => $relationship) {
             if ($relationship['type'] === $type && $relationship['target'] === $target) {
-                return $id;
+                return (string) $id; // digits alone are a number as an array key
             }
         }
 
         $highest = 0;
         foreach (array_keys($existing) as $id) {
-            if (1 === preg_match('/(\d+)/', $id, $digits)) {
+            if (1 === preg_match('/(\d+)/', (string) $id, $digits)) {
                 $highest = max($highest, (int) $digits[1]);
             }
         }
@@ -287,6 +287,8 @@ final class OpcEditor
         $zip = new ZipWriter();
 
         foreach ($this->entries as $name => $entry) {
+            // PHP keeps an array key of digits alone as a number.
+            $name = (string) $name;
             if (array_key_exists($name, $this->replacements)) {
                 $zip->add($name, $this->replacements[$name]);
                 continue;
@@ -299,7 +301,7 @@ final class OpcEditor
         // !! After the originals, so every entry that WAS in the file keeps its
         // position as well as its bytes.
         foreach ($this->added as $name => $content) {
-            $zip->add($name, $content);
+            $zip->add((string) $name, $content);
         }
 
         return $zip->toBytes();
