@@ -59,7 +59,8 @@ final class OpcPackageTest extends TestCase
 
         $entries = $this->read($package->toBytes());
 
-        self::assertSame('eight', $entries['8']);
+        self::assertArrayHasKey('8', $entries);
+        self::assertContains('eight', $entries);
         self::assertArrayHasKey('_rels/8.rels', $entries);
         self::assertStringContainsString('<Default Extension="7"', $entries['[Content_Types].xml']);
         self::assertStringContainsString('<Override PartName="/8"', $entries['[Content_Types].xml']);

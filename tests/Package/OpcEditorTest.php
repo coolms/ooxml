@@ -12,6 +12,9 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
 
+use function array_slice;
+use function array_values;
+
 /**
  * Editing a package without disturbing it.
  *
@@ -59,8 +62,9 @@ final class OpcEditorTest extends TestCase
         $editor->addPart('8', 'eight', 'text/plain');
         $edited = $this->entries($editor->toBytes());
 
-        self::assertSame('changed', $edited['7']);
-        self::assertSame('eight', $edited['8']);
+        self::assertArrayHasKey('7', $edited);
+        self::assertArrayHasKey('8', $edited);
+        self::assertSame(['changed', 'eight'], array_slice(array_values($edited), 1), 'behind the list of types');
     }
 
     #[Test]
