@@ -21,7 +21,7 @@ use ZipArchive;
  * A reader that only ever sees its own writer's output learns that writer's
  * habits and nothing about the format. So the cases below read an archive
  * written by PHP's own `ZipArchive` as well as one written by
- * {@see \CoolMS\Ooxml\Zip\ZipWriter} -- different compression choices, different
+ * {@see ZipWriter} -- different compression choices, different
  * extra fields, different everything except the specification.
  */
 #[CoversClass(OpcReader::class)]
@@ -222,12 +222,6 @@ final class OpcReaderTest extends TestCase
         self::assertSame([], $empty, 'a part that inflates to nothing is the defect this covers');
     }
 
-    /** Big-endian is the wire; a zip local header is LITTLE-endian. */
-    private static function uint16(string $bytes, int $at): int
-    {
-        return ord($bytes[$at]) | (ord($bytes[$at + 1]) << 8);
-    }
-
     /** A name is text, also when it is digits alone. */
     #[Test]
     public function aPartNamedByANumberIsReadAsAnyOther(): void
@@ -255,6 +249,12 @@ final class OpcReaderTest extends TestCase
         $found = OpcReader::open($zip->toBytes())->relationshipOfType('', OpcReader::OFFICE_DOCUMENT);
 
         self::assertSame('7', $found['id'] ?? null);
+    }
+
+    /** Big-endian is the wire; a zip local header is LITTLE-endian. */
+    private static function uint16(string $bytes, int $at): int
+    {
+        return ord($bytes[$at]) | (ord($bytes[$at + 1]) << 8);
     }
 
     private function ourPackage(): string
