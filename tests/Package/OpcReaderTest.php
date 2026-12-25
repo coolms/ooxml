@@ -6,6 +6,7 @@ namespace CoolMS\Ooxml\Tests\Package;
 
 use CoolMS\Ooxml\Package\OpcPackage;
 use CoolMS\Ooxml\Package\OpcReader;
+use CoolMS\Ooxml\Zip\ZipWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -20,7 +21,7 @@ use ZipArchive;
  * A reader that only ever sees its own writer's output learns that writer's
  * habits and nothing about the format. So the cases below read an archive
  * written by PHP's own `ZipArchive` as well as one written by
- * {@see \CoolMS\Ooxml\Zip\ZipWriter} -- different compression choices, different
+ * {@see ZipWriter} -- different compression choices, different
  * extra fields, different everything except the specification.
  */
 #[CoversClass(OpcReader::class)]
@@ -219,6 +220,35 @@ final class OpcReaderTest extends TestCase
         }
 
         self::assertSame([], $empty, 'a part that inflates to nothing is the defect this covers');
+    }
+
+    /** A name is text, also when it is digits alone. */
+    #[Test]
+    public function aPartNamedByANumberIsReadAsAnyOther(): void
+    {
+        $zip = new ZipWriter();
+        $zip->add('[Content_Types].xml', '<Types/>');
+        $zip->add('7', 'seven');
+
+        $reader = OpcReader::open($zip->toBytes());
+
+        self::assertSame(['[Content_Types].xml', '7'], $reader->names());
+        self::assertSame('seven', $reader->part('7'));
+    }
+
+    #[Test]
+    public function aRelationshipNamedByANumberIsFoundAsAnyOther(): void
+    {
+        $zip = new ZipWriter();
+        $zip->add(
+            '_rels/.rels',
+            '<Relationships><Relationship Id="7" Type="' . OpcReader::OFFICE_DOCUMENT . '" Target="a.xml"/>'
+            . '</Relationships>',
+        );
+
+        $found = OpcReader::open($zip->toBytes())->relationshipOfType('', OpcReader::OFFICE_DOCUMENT);
+
+        self::assertSame('7', $found['id'] ?? null);
     }
 
     /** Big-endian is the wire; a zip local header is LITTLE-endian. */

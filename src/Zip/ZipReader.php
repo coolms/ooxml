@@ -75,6 +75,8 @@ final class ZipReader
     {
         $entries = [];
         foreach (self::entries($bytes) as $name => $entry) {
+            // PHP keeps an array key of digits alone as a number.
+            $name = (string) $name;
             // A directory entry is not a PART -- it has no content and the OPC
             // layer has no use for it. It is still part of the FILE, which is
             // why `entries()` keeps it; see there.

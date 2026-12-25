@@ -48,6 +48,24 @@ final class OpcPackageTest extends TestCase
         self::assertSame($this->minimal()->toBytes(), $this->minimal()->toBytes());
     }
 
+    /** A name is text, also when it is digits alone. */
+    #[Test]
+    public function aPartAndAnExtensionOfDigitsAloneAreWrittenAsAnyOther(): void
+    {
+        $package = new OpcPackage();
+        $package->declareDefault('7', 'text/plain');
+        $package->addPart('8', 'eight', 'text/plain');
+        $package->relate('8', 'made', '9');
+
+        $entries = $this->read($package->toBytes());
+
+        self::assertArrayHasKey('8', $entries);
+        self::assertContains('eight', $entries);
+        self::assertArrayHasKey('_rels/8.rels', $entries);
+        self::assertStringContainsString('<Default Extension="7"', $entries['[Content_Types].xml']);
+        self::assertStringContainsString('<Override PartName="/8"', $entries['[Content_Types].xml']);
+    }
+
     #[Test]
     public function everyPartIsDeclaredInContentTypes(): void
     {
