@@ -52,8 +52,9 @@ that container; the parts belong to whatever knows the document model.
 ## What it deliberately refuses
 
 - **A part with no content type.** Not a default: a package Office rejects.
-- **A relationship target outside the source part's folder** when writing. Legal OOXML, but it needs `../` segments,
-  and a path written by guesswork opens as a document with a piece silently missing.
+- **A relationship target outside the source part's folder, in `OpcPackage`.** Legal OOXML, but it needs `../`
+  segments, and a path written by guesswork opens as a document with a piece silently missing. `OpcEditor` writes
+  such a target from the package root.
 - **Text it cannot escape.** A failed strip throws rather than returning an empty string, because an empty cell and
   a destroyed one look identical.
 - **A network fetch while parsing.** XML parts are read with `LIBXML_NONET`.
